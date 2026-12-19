@@ -1,4 +1,3 @@
-"""Search Certificate Transparency logs via crt.sh with relevance filtering and fallback."""
 from datetime import datetime, timezone
 
 from rapidfuzz.distance import Levenshtein
@@ -20,7 +19,6 @@ def _age(s):
 
 
 def _relevant(domain, brand):
-    """Filter out unrelated substring matches (e.g. 'visa' inside 'tripadvisor.com')."""
     sub, sld, _ = intel.split_domain(domain)
     labels = [l for l in ([sld] + sub.split('.')) if l]
     tokens = set(labels)
