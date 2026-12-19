@@ -1,4 +1,3 @@
-"""Fast two-stage async DNS resolution with NXDOMAIN short-circuit and parent-NS inheritance."""
 import asyncio
 
 import dns.asyncresolver
@@ -12,7 +11,6 @@ _parent_ns_cache = {}
 
 
 async def _get_resolver():
-    """Prefer fast public DNS (no ISP NXDOMAIN hijacking); fall back to system DNS if blocked."""
     global _res
     if _res is not None:
         return _res
@@ -32,7 +30,6 @@ async def _get_resolver():
 
 
 async def _q(res, domain, rtype):
-    """Return (records_list, is_nxdomain)."""
     try:
         ans = await res.resolve(domain, rtype)
         return [a.to_text() for a in ans], False
@@ -54,11 +51,9 @@ async def _parent_ns(res, reg_dom):
 async def check(domain, sem, res=None):
     res = res or await _get_resolver()
     async with sem:
-        # Stage 1: A query alone eliminates ~85% of non-existent candidates in 1 packet
         a, nx = await _q(res, domain, 'A')
         if nx:
             return None
-        # Stage 2: domain exists in DNS -> fetch IPv6, mail, and nameservers in parallel
         (aaaa, _), (mx, _), (ns, _) = await asyncio.gather(
             _q(res, domain, 'AAAA'), _q(res, domain, 'MX'), _q(res, domain, 'NS'))
 
