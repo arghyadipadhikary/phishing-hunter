@@ -1,4 +1,3 @@
-"""Generate high-probability look-alike phishing domain permutations."""
 import re
 
 import intel
@@ -79,17 +78,15 @@ def generate(domain):
     base_tlds = {tld, 'com'}
     result = {f'{v}.{t}' for v in typos for t in base_tlds}
 
-    # Exact brand across common & high-abuse TLDs
+    
     result |= {f'{name}.{t}' for t in TLDS if t != tld}
 
-    # Brand + phishing lure keywords across target TLD and top phishing TLDs
     combo_tlds = set(PHISH_TLDS) | {tld}
     for k in KEYWORDS:
         for combo in (f'{name}-{k}', f'{k}-{name}', f'{name}{k}'):
             for t in combo_tlds:
                 result.add(f'{combo}.{t}')
 
-    # Fake-TLD combos e.g. paypal-com.xyz, paypal-co-in.online
     flat_tld = tld.replace('.', '-')
     for t in ('xyz', 'top', 'online', 'site', 'live', 'info', 'com'):
         result.add(f'{name}-{flat_tld}.{t}')
