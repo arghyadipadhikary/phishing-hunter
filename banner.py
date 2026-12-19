@@ -1,4 +1,3 @@
-"""Terminal banner for Phishing Hunter."""
 import os
 import re
 import sys
