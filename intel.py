@@ -1,4 +1,3 @@
-"""Live lookups only (no file downloads): domain parsing, Cloudflare 1.1.1.2 check, cached RDAP."""
 import asyncio
 from datetime import datetime, timezone
 
@@ -8,7 +7,6 @@ SECOND_LEVEL = {
     'co', 'com', 'net', 'org', 'gov', 'edu', 'ac', 'or', 'ne', 'go', 'gob', 'mil', 'nic',
     'sch', 'nhs', 'police', 'mod', 'asn', 'id', 'biz', 'info', 'pro', 'nom', 'asso', 'presse',
 }
-# Direct authoritative RDAP endpoints avoid rdap.org 302 redirects and rate limits
 RDAP_DIRECT = {
     'com': 'https://rdap.verisign.com/com/v1/domain/',
     'net': 'https://rdap.verisign.com/net/v1/domain/',
