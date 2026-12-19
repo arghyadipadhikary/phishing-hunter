@@ -1,4 +1,3 @@
-"""Graded risk scoring 0-100 with low false-positive brand filtering and clear verdicts."""
 import math
 from urllib.parse import urlparse
 
@@ -57,14 +56,12 @@ def _host(url):
 
 
 def _decay(days, max_pts, horizon):
-    """Sliding points: day 0 = max_pts, falls smoothly on a log curve to 0 at `horizon` days."""
     if days is None:
         return 0
     return round(max_pts * max(0.0, 1 - math.log10(days + 1) / math.log10(horizon + 1)))
 
 
 def _owned(rec, target, brand, tinfo):
-    """Return ownership reason ONLY when non-spoofable signals prove brand control."""
     ns_list = [n.lower().strip('.') for n in rec.get('ns', [])]
     if any(n == target or n.endswith('.' + target) or n.endswith(f'.{brand}corp.com') for n in ns_list):
         return 'brand-dns'
@@ -86,7 +83,6 @@ def _owned(rec, target, brand, tinfo):
     host = _host(rec.get('final_url', ''))
     if host == target or host.endswith('.' + target):
         age = rec.get('age_days')
-        # Newly registered domain redirecting '/' to target can be a cloaked phishing kit
         if age is None or age >= 90:
             return 'redirects-to-official'
     return None
@@ -145,10 +141,8 @@ def score(rec, target, tinfo):
         rec.update(score=0, status='brand-owned', verdict='BRAND-OWNED', reasons=owner)
         return rec
 
-    # 1. Name closeness & structure (0-40)
     s, why = _name_and_structure(rec['domain'], brand)
 
-    # 2. Domain age (-8 to +26) and certificate age (0 to +12)
     age = rec.get('age_days')
     if age is not None and age >= 1825:
         s -= 8; why.append('established-5y+')
@@ -160,7 +154,6 @@ def score(rec, target, tinfo):
     if ca:
         s += ca; why.append(f'cert-age({rec["cert_age"]}d)+{ca}')
 
-    # 3. Classify website status
     redirects_official = (final_host == target or final_host.endswith('.' + target))
     is_parked = (
         any(p in ns for p in PARK_NS)
@@ -180,7 +173,6 @@ def score(rec, target, tinfo):
     else:
         status = 'active'
 
-    # 4. Page content signals (0-42), active sites only
     if status == 'active':
         c = 0
         has_auth = False
@@ -212,7 +204,6 @@ def score(rec, target, tinfo):
     elif status == 'no-website' and rec.get('mx') and not any(p in mx for p in PARK_MX):
         s += 6; why.append('mail-only')
 
-    # 5. Cloudflare malware-blocking DNS overrides everything
     if rec.get('cf_blocked'):
         s = max(s, 92); why.append('CLOUDFLARE-BLOCKED')
 
