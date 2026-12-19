@@ -1,4 +1,3 @@
-"""Per-domain enrichment: cached RDAP/WHOIS age, Cloudflare check, streaming page analysis."""
 import asyncio
 import hashlib
 import html as html_lib
