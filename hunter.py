@@ -1,7 +1,3 @@
-"""Phishing Hunter CLI.
-Usage:  python hunter.py                  (asks for the website)
-        python hunter.py amazon.com --out report.csv
-"""
 import argparse
 import asyncio
 import csv
@@ -38,7 +34,6 @@ REPORTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'reports'
 
 
 def normalize(raw):
-    """Normalize URL/hostname/brand ('https://login.sbi.co.in/x' -> 'sbi.co.in', 'netflix' -> 'netflix.com')."""
     d = (raw or '').strip().lower()
     d = re.sub(r'^[a-z][a-z0-9+.-]*://', '', d)
     d = re.split(r'[/?#:]', d)[0].strip('.')
