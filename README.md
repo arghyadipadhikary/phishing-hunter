@@ -162,3 +162,11 @@ Every row in the exported CSV includes raw telemetry columns (`a`, `aaaa`, `mx`,
 ## Ethical Use & Disclaimer
 
 This tool is intended **solely for authorized defensive security monitoring, threat intelligence, and brand protection**. It queries only publicly accessible DNS, Certificate Transparency, RDAP/WHOIS, and HTTP endpoints. Users are responsible for complying with applicable laws, rate limits, and organizational policies when scanning or investigating third-party domains.
+
+---
+
+<div align="center">
+
+Developed by **[Arghyadip Adhikary](https://github.com/arghyadipadhikary)** © 2026
+
+</div>
